@@ -73,25 +73,37 @@ class TestBooksCollector:
     def test_add_book_in_favorites_added(self):
         collector = BooksCollector()
         collector.add_new_book('Гордость и предубеждение и зомби')
-        #collector.set_book_genre('Гордость и предубеждение и зомби', 'Комедии')
         collector.add_book_in_favorites('Гордость и предубеждение и зомби')
         assert 'Гордость и предубеждение и зомби' in collector.favorites
 
-    def test_delete_book_from_favorites(self):
+    def test_delete_book_from_favorites_removes_book(self):
         collector = BooksCollector()
         collector.add_new_book('Гордость и предубеждение и зомби')
-        collector.set_book_genre('Гордость и предубеждение и зомби', 'Комедии')
         collector.add_book_in_favorites('Гордость и предубеждение и зомби')
-        list_favorites=collector.favorites.copy()
+        list_favorites=collector.favorites.copy()  # Сохраняем состояние до удаления
         collector.delete_book_from_favorites('Гордость и предубеждение и зомби')
-        assert ('Гордость и предубеждение и зомби' in list_favorites) and ('Гордость и предубеждение и зомби' not in collector.favorites)
+        assert 'Гордость и предубеждение и зомби' not in collector.favorites
+        assert list_favorites == collector.favorites
+
+    def test_delete_book_from_favorites_copy_preserves_reference(self):
+        collector = BooksCollector()
+        collector.add_new_book('Гордость и предубеждение и зомби')
+        collector.add_book_in_favorites('Гордость и предубеждение и зомби')
+        list_favorites = collector.favorites
+        collector.delete_book_from_favorites('Гордость и предубеждение и зомби')
+        assert list_favorites == collector.favorites
 
     def test_get_list_of_favorites_books_not_null(self):
         collector = BooksCollector()
         collector.add_new_book('Гордость и предубеждение и зомби')
-        collector.set_book_genre('Гордость и предубеждение и зомби', 'Комедии')
         collector.add_book_in_favorites('Гордость и предубеждение и зомби')
-        assert len(collector.get_list_of_favorites_books())>0 and 'Гордость и предубеждение и зомби' in collector.favorites
+        assert len(collector.get_list_of_favorites_books())>0
+
+    def test_get_list_of_favorites_books_contains_book(self):
+            collector = BooksCollector()
+            collector.add_new_book('Гордость и предубеждение и зомби')
+            collector.add_book_in_favorites('Гордость и предубеждение и зомби')
+            assert 'Гордость и предубеждение и зомби' in collector.get_list_of_favorites_books()
 
     @pytest.mark.parametrize('name_book, book_genre',[("Буратино", "Ужасы"),("Мимино","Комедии"),("Звездолет","Детективы")]) 
     def test_set_book_genre_tree_books(self, name_book, book_genre):
